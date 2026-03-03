@@ -12,7 +12,37 @@ public class Deck {
 	 */
 	public Deck(int numOfCardsPerSuit, int numOfSuits) {
 		/**** ADD CODE HERE ****/
-		for (int suit = 0; suit < numOfSuits; suit++)
+		if (numOfCardsPerSuit < 1 || numOfCardsPerSuit > 13)
+			throw new IllegalArgumentException("Please enter a valid number between 1 and 13");
+		if (numOfSuits < 1 || numOfSuits > suitsInOrder.length)
+			throw new IllegalArgumentException("Please enter a valid number of suits between 1 and " +suitsInOrder.length);
+
+		this.head = new PlayingCard(suitsInOrder[0], 1);
+		numOfCards ++;
+		boolean skip = true;
+		Card current = this.head;
+		for (int suit = 0; suit < numOfSuits; suit++){
+			for (int rank = 1; rank <= numOfCardsPerSuit; rank++) {
+				if (!skip) {
+					Card nextCard = new PlayingCard(suitsInOrder[suit], rank);
+					this.doubleLinker(current, nextCard);
+					current = nextCard;
+					numOfCards ++;
+				} else
+					skip = false;
+			}
+		}
+		Card redJoker = new Joker("red");
+		this.doubleLinker(current, redJoker);
+		Card blackJoker = new Joker("black");
+		this.doubleLinker(redJoker, blackJoker);
+		this.doubleLinker(blackJoker, this.head);
+		this.numOfCards += 2;
+	}
+
+	private void doubleLinker (Card current, Card next) {
+		current.next = next;
+		next.prev = current;
 	}
 
 	/* 
@@ -21,6 +51,7 @@ public class Deck {
 	 */
 	public Deck(Deck d) {
 		/**** ADD CODE HERE ****/
+
 	}
 
 	/*
