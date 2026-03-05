@@ -18,7 +18,7 @@ public class Deck {
 			throw new IllegalArgumentException("Please enter a valid number of suits between 1 and " +suitsInOrder.length);
 
 		this.head = new PlayingCard(suitsInOrder[0], 1);
-		numOfCards ++;
+		this.numOfCards ++;
 		boolean skip = true;
 		Card current = this.head;
 		for (int suit = 0; suit < numOfSuits; suit++){
@@ -27,7 +27,7 @@ public class Deck {
 					Card nextCard = new PlayingCard(suitsInOrder[suit], rank);
 					this.doubleLinker(current, nextCard);
 					current = nextCard;
-					numOfCards ++;
+					this.numOfCards ++;
 				} else
 					skip = false;
 			}
@@ -51,7 +51,18 @@ public class Deck {
 	 */
 	public Deck(Deck d) {
 		/**** ADD CODE HERE ****/
-
+		this.head = d.head.getCopy();
+		Card current = this.head;
+		Card counter = d.head.next;
+		this.numOfCards ++;
+		for (int i = 1; i < d.numOfCards; i++){
+			Card next = counter.getCopy();
+			this.numOfCards ++;
+			this.doubleLinker(current, next);
+			current = next;
+			counter = counter.next;
+		}
+		this.doubleLinker(current, this.head);
 	}
 
 	/*
@@ -65,6 +76,10 @@ public class Deck {
 	 */
 	public void addCard(Card c) {
 		/**** ADD CODE HERE ****/
+		Card tail = this.head.prev;
+		this.doubleLinker(tail, c);
+		this.doubleLinker(c, head);
+		this.numOfCards ++;
 	}
 
 	/*
@@ -73,7 +88,26 @@ public class Deck {
 	 * number of cards in the deck.
 	 */
 	public void shuffle() {
-		/**** ADD CODE HERE ****/ 
+		/**** ADD CODE HERE ****/
+		Card[] tempArr = new Card[this.numOfCards];
+		Card counter = this.head;
+		for (int num = 0; num < this.numOfCards; num++){
+			tempArr[num] = counter.getCopy();
+			counter = counter.next;
+		}
+		for (int i = this.numOfCards - 1; i >= 0; i--){
+			int j = gen.nextInt(i+1);
+			Card swap = tempArr[i];
+			tempArr[i] = tempArr [j];
+			tempArr[j] = swap;
+		}
+
+		this.head = tempArr[0];
+		for (int i = 1; i < this.numOfCards; i++){
+			this.doubleLinker(tempArr[i-1], tempArr[i]);
+			if (i == this.numOfCards - 1)
+				this.doubleLinker(tempArr[i], this.head);
+		}
 	}
 
 	/*
@@ -82,8 +116,18 @@ public class Deck {
 	 * cards in the deck. 
 	 */
 	public Joker locateJoker(String color) {
-		/**** ADD CODE HERE ****/
+		Card current = this.head;
+		for (int i = 0; i < this.numOfCards; i++) {
+			if (current instanceof Joker && ((Joker) current).getColor().equals(color.toLowerCase()))
+				return (Joker) current;
+			current = current.next;
+		}
 		return null;
+	}
+	private void moveToBottom (Card card) {
+		this.doubleLinker(card.prev, card.next);
+		this.doubleLinker(this.head.prev, card);
+		this.doubleLinker(card, this.head);
 	}
 
 	/*
@@ -93,6 +137,13 @@ public class Deck {
 	 */
 	public void moveCard(Card c, int p) {
 		/**** ADD CODE HERE ****/
+		Card current = c;
+		this.doubleLinker(c.prev, c.next);
+		for (int i = 0; i < p; i++) {
+			current = current.next;
+		}
+		this.doubleLinker(c, current.next);
+		this.doubleLinker(current, c);
 	}
 
 	/*
@@ -102,6 +153,19 @@ public class Deck {
 	 */
 	public void tripleCut(Card firstCard, Card secondCard) {
 		/**** ADD CODE HERE ****/
+
+		if (firstCard == this.head) {
+			this.head = secondCard.next;
+		} else if (secondCard.next == this.head) {
+			this.head = firstCard;
+		} else {
+			Card newHead = secondCard.next;
+			Card newTail = firstCard.prev;
+			this.doubleLinker(this.head.prev, firstCard);
+			this.doubleLinker(secondCard, this.head);
+			this.doubleLinker(newTail, newHead);
+			this.head = newHead;
+		}
 	}
 
 	/*
@@ -111,6 +175,18 @@ public class Deck {
 	 */
 	public void countCut() {
 		/**** ADD CODE HERE ****/
+		Card tail = this.head.prev;
+		Card current = this.head;
+		for (int i = 0; i < tail.getValue() % this.numOfCards; i++) {
+			current = current.next;
+		}
+		Card newHead = current;
+		this.doubleLinker(tail.prev, this.head);
+		this.doubleLinker(current.prev, tail);
+		this.doubleLinker(tail, newHead);
+		this.head = newHead;
+
+		//fix for edgecase of Joker
 	}
 
 	/*
