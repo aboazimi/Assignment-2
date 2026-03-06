@@ -1,22 +1,42 @@
+import java.util.Random;
+
 public class main {
     public static void main(String[] args){
-        Deck holy = new Deck(4,3);
-        Deck myDeck = new Deck(holy);
-        //myDeck.shuffle();
-        System.out.print(myDeck.head + " ");
+        Deck myDeck = new Deck(5,4);
         Deck.Card current = myDeck.head;
-        for (int i = 1; i < myDeck.numOfCards; i++){
-            current = current.next;
+        for (int i = 0; i < myDeck.numOfCards; i++) {
             System.out.print(current + " ");
+            current = current.next;
         }
+        myDeck.tripleCut();
         myDeck.countCut();
-        System.out.println("");
-        System.out.print(myDeck.head + " ");
+        System.out.println();
         current = myDeck.head;
-        for (int i = 1; i < myDeck.numOfCards; i++){
-            current = current.next;
+        for (int i = 0; i < myDeck.numOfCards; i++) {
+
             System.out.print(current + " ");
+            current = current.next;
         }
+        SolitaireCipher cipher = new SolitaireCipher(myDeck);
+        System.out.println();
+        String encoded = cipher.decode ("ZPUSJPPTYQVABOPNPSCRVMLJWBMMCEPYGVQLWCEWDIY");
+        System.out.println(encoded);
+
+
+
+// FIX GENERATOR, INFINITE LOOP FOR SOME RSN
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     }
